@@ -1,106 +1,166 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useMemo, useState } from "react";
+import HeroSection from "./components/HeroSection";
+import CountdownSection from "./components/CountdownSection";
+import LetterSection from "./components/LetterSection";
+import GallerySection from "./components/GallerySection";
+import FooterSection from "./components/FooterSection";
 
-const WEDDING_DATE = new Date("2026-09-12T18:00:00");
+const WEDDING_DATE = new Date("2027-11-19T18:00:00");
 
-const STORY_MOMENTS = {
+interface TimelineItem {
+  date: string;
+  title: string;
+  description: string;
+  color: string;
+}
+
+interface TimelineSection {
+  title: string;
+  items: TimelineItem[];
+}
+
+const STORY_MOMENTS: Record<Lang, TimelineSection[]> = {
   ar: [
     {
-      date: "سبتمبر 2023",
       title: "حين التقينا",
-      description: "اليوم الذي التقينا فيه وع كل شيء تغير. عرفت من تلك اللحظة أنك شخص مميز.",
-      color: "#fce4ec",
+      items: [
+        {
+          date: "سبتمبر 2025",
+          title: "في المزرعة",
+          description: "اليوم الذي رأيتكِ فيه لأول مرة في المزرعة، شعرت بطاقة إيجابية لا تُصدق. من تلك اللحظة عرفت أنكِ مميزة.",
+          color: "#fce4ec",
+        },
+        {
+          date: "نوفمبر 2025",
+          title: "التنس على الشاطئ",
+          description: "لعبنا التنس على الشاطئ في نوفمبر. كانت فترة ممتعة معاً.",
+          color: "#f3e5f5",
+        },
+      ],
     },
     {
-      date: "ديسمبر 2023",
-      title: "أول موعد",
-      description: "مقهى تحدثنا فيه لساعات. توقف الوقت عندما كنت معك.",
-      color: "#f3e5f5",
+      title: "اقترابنا",
+      items: [
+        {
+          date: "19 نوفمبر 2025",
+          title: "اعترافي",
+          description: "في 19 نوفمبر، أخبرتكِ بما أشعر. تلك الكلمات غيّرت حياتي إلى الأبد.",
+          color: "#e8f5e9",
+        },
+        {
+          date: "بعد 19 نوفمبر",
+          title: "مؤسسة السلام",
+          description: "بعد أن اعترفتبحبك، استمتعنا بوقتنا معاً نلعب مع الأطفال في مؤسسة السلام. تلك اللحظات كانت فرحاً صافياً.",
+          color: "#fff3e0",
+        },
+      ],
     },
     {
-      date: "فبراير 2024",
-      title: "أول مرة قلت فيها أحبك",
-      description: "ثلاث كلمات صغيرة غيرت عالمي. قولها لك كان شعوراً كأنني عدت إلى منزلي.",
-      color: "#e8f5e9",
-    },
-    {
-      date: "يونيو 2024",
-      title: "الخطبة",
-      description: "قلت نعم! في تلك اللحظة، عرفت أن حياتي معك هي كل ما حلمت به.",
-      color: "#fff3e0",
-    },
-    {
-      date: "سبتمبر 2026",
-      title: "أبداً معاً",
-      description: "اليوم الذي نصبح فيه واحداً. بداية أبديتنا معاً.",
-      color: "#e0f7fa",
+      title: "أبدينا",
+      items: [
+        {
+          date: "19 نوفمبر 2025",
+          title: "أبداً معاً",
+          description: "اليوم الذي نصبح فيه واحداً. بداية أبديتنا معاً.",
+          color: "#e0f7fa",
+        },
+      ],
     },
   ],
   fr: [
     {
-      date: "Septembre 2023",
-      title: "Quand nous nous sommes rencontrés",
-      description: "Le jour où nos yeux se sont croisés et tout a changé. J'ai su à ce moment que tu étais quelqu'un de spécial.",
-      color: "#fce4ec",
+      title: "Nos Premiers Pas",
+      items: [
+        {
+          date: "Septembre 2025",
+          title: "À la Ferme",
+          description: "Le jour où je t'ai vue à la ferme, j'ai ressenti une énergie positive incroyable. Dès cet instant, j'ai su que tu étais spéciale.",
+          color: "#fce4ec",
+        },
+        {
+          date: "Novembre 2025",
+          title: "Tennis à la Plage",
+          description: "Nous avons joué au tennis à la plage en novembre. C'était un moment tellement amusant ensemble.",
+          color: "#f3e5f5",
+        },
+      ],
     },
     {
-      date: "Décembre 2023",
-      title: "Premier rendez-vous",
-      description: "Ce café où nous avons parlé pendant des heures. Le temps s'est arrêté quand j'étais avec toi.",
-      color: "#f3e5f5",
+      title: "Notre Approfondissement",
+      items: [
+        {
+          date: "19 Novembre 2025",
+          title: "Mon Aveu",
+          description: "Le 19 novembre, je t'ai dit ce que je ressentais. Ces mots ont changé ma vie pour toujours.",
+          color: "#e8f5e9",
+        },
+        {
+          date: "Après le 19 Novembre",
+          title: "Fondation Assalam",
+          description: "Après que je t'ai avoué mon amour, nous avons passé du temps ensemble à jouer avec les enfants à la fondation Assalam. Ces moments étaient d'une joie pure.",
+          color: "#fff3e0",
+        },
+      ],
     },
     {
-      date: "Février 2024",
-      title: "Premier je t'aime",
-      description: "Trois petits mots qui ont changé mon monde. Te les dire c'était comme rentré chez moi.",
-      color: "#e8f5e9",
-    },
-    {
-      date: "Juin 2024",
-      title: "La demande en mariage",
-      description: "Tu as dit oui ! À ce moment, j'ai su que ma vie avec toi était tout ce que j'avais toujours rêvé.",
-      color: "#fff3e0",
-    },
-    {
-      date: "Septembre 2026",
-      title: "Notre toujours",
-      description: "Le jour où nous ne ferons plus qu'un. Le début de notre éternité ensemble.",
-      color: "#e0f7fa",
+      title: "Notre Pour Toujours",
+      items: [
+        {
+          date: "19 Novembre 2025",
+          title: "Ensemble à Jamais",
+          description: "Le jour où nous ne ferons plus qu'un. Le début de notre éternité ensemble.",
+          color: "#e0f7fa",
+        },
+      ],
     },
   ],
   en: [
     {
-      date: "September 2023",
-      title: "When We Met",
-      description: "The day our eyes met and everything changed. I knew from that moment you were someone special.",
-      color: "#fce4ec",
+      title: "How We Met",
+      items: [
+        {
+          date: "September 2023",
+          title: "At the Farm",
+          description: "The day I first saw you at the farm, I felt an incredible positive energy. From that moment, I knew you were special.",
+          color: "#fce4ec",
+        },
+        {
+          date: "November 2023",
+          title: "Beach Tennis",
+          description: "We played tennis at the beach in November. It was such a fun time together.",
+          color: "#f3e5f5",
+        },
+      ],
     },
     {
-      date: "December 2023",
-      title: "First Date",
-      description: "That coffee shop where we talked for hours. Time stopped when I was with you.",
-      color: "#f3e5f5",
+      title: "Growing Closer",
+      items: [
+        {
+          date: "November 19, 2023",
+          title: "My Confession",
+          description: "On November 19th, I told you how I feel. Those words changed my life forever.",
+          color: "#e8f5e9",
+        },
+        {
+          date: "After November 19",
+          title: "Assalam Foundation",
+          description: "After I confessed my love, we enjoyed our time together playing with kids at Assalam foundation. Those moments were pure joy.",
+          color: "#fff3e0",
+        },
+      ],
     },
     {
-      date: "February 2024",
-      title: "First I Love You",
-      description: "Three little words that changed my world. Saying them to you felt like coming home.",
-      color: "#e8f5e9",
-    },
-    {
-      date: "June 2024",
-      title: "The Proposal",
-      description: "You said yes! In that moment, I knew my life with you was everything I ever dreamed.",
-      color: "#fff3e0",
-    },
-    {
-      date: "September 2026",
       title: "Our Forever",
-      description: "The day we become one. The beginning of our forever together.",
-      color: "#e0f7fa",
+      items: [
+        {
+          date: "November 19, 2025",
+          title: "Together Forever",
+          description: "The day we become one. The beginning of our forever together.",
+          color: "#e0f7fa",
+        },
+      ],
     },
   ],
 };
@@ -180,9 +240,9 @@ const PHOTOS = {
 };
 
 const WEDDING_DATE_DISPLAY = {
-  ar: "١٢ سبتمبر ٢٠٢٦",
-  fr: "12 Septembre 2026",
-  en: "September 12, 2026",
+  ar: "١٩ نوفمبر ٢٠٢٥",
+  fr: "19 Novembre 2025",
+  en: "November 19, 2025",
 };
 
 type Lang = "ar" | "fr" | "en";
@@ -203,6 +263,9 @@ const TRANSLATIONS = {
     targetDate: "التاريخ: ",
     scrollDown: "مرّري للأسفل",
     yourPhoto: "صورتكِ",
+    sectionTitle1: "حين التقينا",
+    sectionTitle2: "اقترابنا",
+    sectionTitle3: "أبدينا",
   },
   fr: {
     heroSubtitle: "Notre histoire d'amour",
@@ -219,6 +282,9 @@ const TRANSLATIONS = {
     targetDate: "Date: ",
     scrollDown: "Faire défiler",
     yourPhoto: "Votre photo",
+    sectionTitle1: "Quand Nous Nous Sommes Rencontrés",
+    sectionTitle2: "Notre Approfondissement",
+    sectionTitle3: "Notre Pour Toujours",
   },
   en: {
     heroSubtitle: "Our Love Story",
@@ -235,6 +301,9 @@ const TRANSLATIONS = {
     targetDate: "Date: ",
     scrollDown: "Scroll Down",
     yourPhoto: "Your Photo",
+    sectionTitle1: "How We Met",
+    sectionTitle2: "Growing Closer",
+    sectionTitle3: "Our Forever",
   },
 };
 
@@ -282,11 +351,7 @@ export default function Home() {
       gsap.to(".hero-text", { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: "power3.out" });
       gsap.to(".hero-line", { scaleX: 1, duration: 1.5, ease: "power2.inOut" });
 
-      gsap.utils.toArray<HTMLElement>(".story-section").forEach((section) => {
-        gsap.fromTo(section, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: section, start: "top 75%" } });
-      });
 
-      gsap.fromTo(".red-string", { strokeDasharray: 1000, strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 2, ease: "power2.inOut", scrollTrigger: { trigger: ".timeline-section", start: "top 60%", end: "bottom 60%", scrub: 1 } });
 
       gsap.fromTo(".countdown-card", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "back.out(1.7)", scrollTrigger: { trigger: ".countdown-section", start: "top 75%" } });
 
@@ -321,7 +386,7 @@ export default function Home() {
           <p className="hero-text text-sm uppercase tracking-[0.4em] text-[#b08e80]">Elhoussine & Zineb</p>
           <h1 className="hero-text mt-4 text-5xl font-light italic sm:text-7xl lg:text-8xl">{t.heroSubtitle}</h1>
           <div className="hero-line mx-auto mt-6 h-0.5 w-24 bg-[#e9b9b1]" />
-          <p className="hero-text mt-8 text-lg text-[#7a6259]">{WEDDING_DATE_DISPLAY[lang]}</p>
+      <Timeline sections={STORY_MOMENTS[lang]} />
 
           <div className="hero-text mt-12">
             <button onClick={() => document.querySelector(".timeline-section")?.scrollIntoView({ behavior: "smooth" })} className="group rounded-full bg-[#3d2f2b] px-8 py-3 text-sm font-medium text-white transition hover:bg-[#4a3832] hover:scale-105">{t.heroCta} ↓</button>
@@ -330,26 +395,7 @@ export default function Home() {
         <div className="absolute bottom-10 animate-bounce text-[#9b7b6f]"><span className="text-xs uppercase tracking-widest">{t.scrollDown}</span></div>
       </section>
 
-      <section className="timeline-section relative overflow-hidden px-6 py-20">
-        <svg className="absolute inset-0 h-full w-full pointer-events-none">
-          <path className="red-string" d="M 50% 0 Q 30% 300 70% 500 Q 20% 700 60% 900 Q 40% 1100 50% 1300" fill="none" stroke="#e9b9b1" strokeWidth="2" style={{ filter: "drop-shadow(0 0 8px rgba(233, 185, 177, 0.6))" }} />
-        </svg>
-        <div className="relative mx-auto max-w-4xl py-20">
-          {(STORY_MOMENTS[lang] as typeof STORY_MOMENTS.en).map((moment, index) => (
-            <div key={moment.date} className={`story-section mb-32 flex gap-8 ${index % 2 === 0 ? "flex-row-reverse" : ""}`}>
-              <div className="flex-1 py-8">
-                <div className="rounded-3xl p-8 shadow-lg transition hover:shadow-xl" style={{ backgroundColor: moment.color }}>
-                  <p className="text-sm font-medium uppercase tracking-wider text-[#9b7b6f]">{moment.date}</p>
-                  <h3 className="mt-2 text-2xl font-semibold text-[#3d2f2b]">{moment.title}</h3>
-                  <p className="mt-4 text-[#6f5a52] leading-relaxed">{moment.description}</p>
-                </div>
-              </div>
-              <div className="flex-1" />
-            </div>
-          ))}
-        </div>
 
-      </section>
 
       <section className="countdown-section relative px-6 py-24">
         <div className="absolute inset-0 bg-gradient-to-b from-[#faf8f5] via-[#f7f1ed] to-[#fff8f5]" />
