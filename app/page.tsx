@@ -1,65 +1,407 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const WEDDING_DATE = new Date("2026-09-12T18:00:00");
+
+const STORY_MOMENTS = {
+  ar: [
+    {
+      date: "سبتمبر 2023",
+      title: "حين التقينا",
+      description: "اليوم الذي التقينا فيه وع كل شيء تغير. عرفت من تلك اللحظة أنك شخص مميز.",
+      color: "#fce4ec",
+    },
+    {
+      date: "ديسمبر 2023",
+      title: "أول موعد",
+      description: "مقهى تحدثنا فيه لساعات. توقف الوقت عندما كنت معك.",
+      color: "#f3e5f5",
+    },
+    {
+      date: "فبراير 2024",
+      title: "أول مرة قلت فيها أحبك",
+      description: "ثلاث كلمات صغيرة غيرت عالمي. قولها لك كان شعوراً كأنني عدت إلى منزلي.",
+      color: "#e8f5e9",
+    },
+    {
+      date: "يونيو 2024",
+      title: "الخطبة",
+      description: "قلت نعم! في تلك اللحظة، عرفت أن حياتي معك هي كل ما حلمت به.",
+      color: "#fff3e0",
+    },
+    {
+      date: "سبتمبر 2026",
+      title: "أبداً معاً",
+      description: "اليوم الذي نصبح فيه واحداً. بداية أبديتنا معاً.",
+      color: "#e0f7fa",
+    },
+  ],
+  fr: [
+    {
+      date: "Septembre 2023",
+      title: "Quand nous nous sommes rencontrés",
+      description: "Le jour où nos yeux se sont croisés et tout a changé. J'ai su à ce moment que tu étais quelqu'un de spécial.",
+      color: "#fce4ec",
+    },
+    {
+      date: "Décembre 2023",
+      title: "Premier rendez-vous",
+      description: "Ce café où nous avons parlé pendant des heures. Le temps s'est arrêté quand j'étais avec toi.",
+      color: "#f3e5f5",
+    },
+    {
+      date: "Février 2024",
+      title: "Premier je t'aime",
+      description: "Trois petits mots qui ont changé mon monde. Te les dire c'était comme rentré chez moi.",
+      color: "#e8f5e9",
+    },
+    {
+      date: "Juin 2024",
+      title: "La demande en mariage",
+      description: "Tu as dit oui ! À ce moment, j'ai su que ma vie avec toi était tout ce que j'avais toujours rêvé.",
+      color: "#fff3e0",
+    },
+    {
+      date: "Septembre 2026",
+      title: "Notre toujours",
+      description: "Le jour où nous ne ferons plus qu'un. Le début de notre éternité ensemble.",
+      color: "#e0f7fa",
+    },
+  ],
+  en: [
+    {
+      date: "September 2023",
+      title: "When We Met",
+      description: "The day our eyes met and everything changed. I knew from that moment you were someone special.",
+      color: "#fce4ec",
+    },
+    {
+      date: "December 2023",
+      title: "First Date",
+      description: "That coffee shop where we talked for hours. Time stopped when I was with you.",
+      color: "#f3e5f5",
+    },
+    {
+      date: "February 2024",
+      title: "First I Love You",
+      description: "Three little words that changed my world. Saying them to you felt like coming home.",
+      color: "#e8f5e9",
+    },
+    {
+      date: "June 2024",
+      title: "The Proposal",
+      description: "You said yes! In that moment, I knew my life with you was everything I ever dreamed.",
+      color: "#fff3e0",
+    },
+    {
+      date: "September 2026",
+      title: "Our Forever",
+      description: "The day we become one. The beginning of our forever together.",
+      color: "#e0f7fa",
+    },
+  ],
+};
+
+const LOVE_LETTER = {
+  ar: `حبيبتي زينب،
+
+كل صباح أستيقظ، أنتِ أول فكرة في ذهني. كل ليلة قبل أن أنام، أنتِ آخر شيء جميل أفكر فيه.
+
+أنتِ سلامي، فرحي، بيتي. عندما أكون معك، كل شيء يبدو صحيحاً في هذا العالم.
+
+أحب كيف تجعلينني أضحك، كيف تفهمينني بدون كلمات، كيف يضيء ابتسامتكِ يومي كله.
+
+لستِ فقط شريكتي - أنتِ صديقتي المقربة، روحي، كل شيء.
+
+أعدكِ بالحب، بالاهتمام، بالوقوف بجانبكِ في كل عاصفة وكل يوم مشمس.
+
+إلى الأبد،
+الحسين`,
+
+  fr: `Ma chère Zineb,
+
+Chaque matin quand je me réveille, tu es la première pensée dans mon esprit. Chaque soir avant de dormir, tu es la dernière belle chose à laquelle je pense.
+
+Tu es ma paix, ma joie, mon foyer. Quand je suis avec toi, tout semble juste dans ce monde.
+
+J'aime comment tu me fais rire, comment tu me comprends sans mots, comment ton sourire illumine toute ma journée.
+
+Tu n'es pas seulement ma partenaire - tu es ma meilleure amie, mon âme sœur, tout ce que j'ai.
+
+Je te promets de t'aimer, de te chérir, de rester à tes côtés à travers chaque orage et chaque journée ensoleillée.
+
+Pour toujours,
+Elhoussine`,
+
+  en: `My Dearest Zineb,
+
+Every morning when I wake up, you're the first thought in my mind. Every night before I sleep, you're the last beautiful thing I think about.
+
+You are my peace, my joy, my home. When I'm with you, everything feels right in this world.
+
+I love how you make me laugh, how you understand me without words, how your smile lights up my entire day.
+
+You are not just my partner - you are my best friend, my soulmate, my everything.
+
+I promise to love you, to cherish you, to stand by your side through every storm and every sunny day.
+
+Forever yours,
+Elhoussine`,
+};
+
+const PHOTOS = {
+  ar: [
+    { id: 1, title: "نحن" },
+    { id: 2, title: "الذكريات" },
+    { id: 3, title: "الحب" },
+    { id: 4, title: "معاً" },
+    { id: 5, title: "للأبد" },
+    { id: 6, title: "زينب" },
+  ],
+  fr: [
+    { id: 1, title: "Nous" },
+    { id: 2, title: "Souvenirs" },
+    { id: 3, title: "Amour" },
+    { id: 4, title: "Ensemble" },
+    { id: 5, title: "Toujours" },
+    { id: 6, title: "Zineb" },
+  ],
+  en: [
+    { id: 1, title: "Us" },
+    { id: 2, title: "Memories" },
+    { id: 3, title: "Love" },
+    { id: 4, title: "Together" },
+    { id: 5, title: "Forever" },
+    { id: 6, title: "Zineb" },
+  ],
+};
+
+const WEDDING_DATE_DISPLAY = {
+  ar: "١٢ سبتمبر ٢٠٢٦",
+  fr: "12 Septembre 2026",
+  en: "September 12, 2026",
+};
+
+type Lang = "ar" | "fr" | "en";
+
+const TRANSLATIONS = {
+  ar: {
+    heroSubtitle: "حكاية حبنا",
+    heroCta: "ابدئي القراءة",
+    countdownLabel: "العد التنازلي للزفاف",
+    days: "أيام",
+    hours: "ساعات",
+    minutes: "دقائق",
+    seconds: "ثوانٍ",
+    loveLetterTitle: "رسالة لحبيبتي",
+    ourStory: "قصتنا",
+    gallery: "ألبوم الذكريات",
+    footer: "أحبكِ إلى الأبد",
+    targetDate: "التاريخ: ",
+    scrollDown: "مرّري للأسفل",
+    yourPhoto: "صورتكِ",
+  },
+  fr: {
+    heroSubtitle: "Notre histoire d'amour",
+    heroCta: "Commencer",
+    countdownLabel: "Compte à rebours",
+    days: "Jours",
+    hours: "Heures",
+    minutes: "Minutes",
+    seconds: "Secondes",
+    loveLetterTitle: "Ma lettre d'amour",
+    ourStory: "Notre histoire",
+    gallery: "Nos souvenirs",
+    footer: "Je t'aime pour toujours",
+    targetDate: "Date: ",
+    scrollDown: "Faire défiler",
+    yourPhoto: "Votre photo",
+  },
+  en: {
+    heroSubtitle: "Our Love Story",
+    heroCta: "Read Our Story",
+    countdownLabel: "Countdown to Our Wedding",
+    days: "Days",
+    hours: "Hours",
+    minutes: "Minutes",
+    seconds: "Seconds",
+    loveLetterTitle: "A Love Letter",
+    ourStory: "Our Story",
+    gallery: "Our Memories",
+    footer: "I love you forever",
+    targetDate: "Date: ",
+    scrollDown: "Scroll Down",
+    yourPhoto: "Your Photo",
+  },
+};
+
+
+function useCountdown(target: Date) {
+  const [now, setNow] = useState(() => (typeof window !== 'undefined' ? new Date() : new Date('2026-01-01')));
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return useMemo(() => {
+    const dateToUse = isMounted ? now : new Date('2026-01-01');
+    const diff = target.getTime() - dateToUse.getTime();
+    const isPast = diff <= 0;
+    const abs = Math.abs(diff);
+    const totalSeconds = Math.floor(abs / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return { isPast, days, hours, minutes, seconds };
+  }, [now, target, isMounted]);
+}
 
 export default function Home() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [lang, setLang] = useState<Lang>("en");
+  const countdown = useCountdown(WEDDING_DATE);
+  const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.set(".hero-text", { opacity: 0, y: 50 });
+      gsap.set(".hero-line", { scaleX: 0 });
+      gsap.to(".hero-text", { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: "power3.out" });
+      gsap.to(".hero-line", { scaleX: 1, duration: 1.5, ease: "power2.inOut" });
+
+      gsap.utils.toArray<HTMLElement>(".story-section").forEach((section) => {
+        gsap.fromTo(section, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: section, start: "top 75%" } });
+      });
+
+      gsap.fromTo(".red-string", { strokeDasharray: 1000, strokeDashoffset: 1000 }, { strokeDashoffset: 0, duration: 2, ease: "power2.inOut", scrollTrigger: { trigger: ".timeline-section", start: "top 60%", end: "bottom 60%", scrub: 1 } });
+
+      gsap.fromTo(".countdown-card", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "back.out(1.7)", scrollTrigger: { trigger: ".countdown-section", start: "top 75%" } });
+
+      gsap.utils.toArray<HTMLElement>(".gallery-item").forEach((item, i) => {
+        gsap.fromTo(item, { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, delay: i * 0.1, ease: "power3.out", scrollTrigger: { trigger: ".gallery-section", start: "top 70%" } });
+      });
+
+      gsap.utils.toArray<HTMLElement>(".letter-line").forEach((line) => {
+        gsap.fromTo(line, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", scrollTrigger: { trigger: line, start: "top 90%" } });
+      });
+    }, rootRef);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div ref={rootRef} className="min-h-screen bg-[#faf8f5] text-[#3d2f2b]">
+      <div className="fixed top-6 right-6 z-50">
+        <div className="flex items-center gap-2 rounded-full border border-[#eadfd8] bg-white/90 px-3 py-2 shadow-lg backdrop-blur">
+          {(["ar", "fr", "en"] as Lang[]).map((code) => (
+            <button key={code} onClick={() => setLang(code)} className={`rounded-full px-3 py-1 text-xs font-semibold uppercase transition ${lang === code ? "bg-[#e9b9b1] text-[#3d2f2b]" : "text-[#9b7b6f] hover:text-[#3d2f2b]"}`}>{code}</button>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-20">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute left-1/4 top-20 h-72 w-72 rounded-full bg-[#f6d8d5]/40 blur-3xl" />
+          <div className="absolute right-1/4 top-40 h-60 w-60 rounded-full bg-[#f1e3d3]/50 blur-3xl" />
+          <div className="absolute bottom-20 left-1/3 h-80 w-80 rounded-full bg-[#dbe6d5]/40 blur-3xl" />
         </div>
-      </main>
+        <div className="relative z-10 text-center">
+          <p className="hero-text text-sm uppercase tracking-[0.4em] text-[#b08e80]">Elhoussine & Zineb</p>
+          <h1 className="hero-text mt-4 text-5xl font-light italic sm:text-7xl lg:text-8xl">{t.heroSubtitle}</h1>
+          <div className="hero-line mx-auto mt-6 h-0.5 w-24 bg-[#e9b9b1]" />
+          <p className="hero-text mt-8 text-lg text-[#7a6259]">{WEDDING_DATE_DISPLAY[lang]}</p>
+
+          <div className="hero-text mt-12">
+            <button onClick={() => document.querySelector(".timeline-section")?.scrollIntoView({ behavior: "smooth" })} className="group rounded-full bg-[#3d2f2b] px-8 py-3 text-sm font-medium text-white transition hover:bg-[#4a3832] hover:scale-105">{t.heroCta} ↓</button>
+          </div>
+        </div>
+        <div className="absolute bottom-10 animate-bounce text-[#9b7b6f]"><span className="text-xs uppercase tracking-widest">{t.scrollDown}</span></div>
+      </section>
+
+      <section className="timeline-section relative overflow-hidden px-6 py-20">
+        <svg className="absolute inset-0 h-full w-full pointer-events-none">
+          <path className="red-string" d="M 50% 0 Q 30% 300 70% 500 Q 20% 700 60% 900 Q 40% 1100 50% 1300" fill="none" stroke="#e9b9b1" strokeWidth="2" style={{ filter: "drop-shadow(0 0 8px rgba(233, 185, 177, 0.6))" }} />
+        </svg>
+        <div className="relative mx-auto max-w-4xl py-20">
+          {(STORY_MOMENTS[lang] as typeof STORY_MOMENTS.en).map((moment, index) => (
+            <div key={moment.date} className={`story-section mb-32 flex gap-8 ${index % 2 === 0 ? "flex-row-reverse" : ""}`}>
+              <div className="flex-1 py-8">
+                <div className="rounded-3xl p-8 shadow-lg transition hover:shadow-xl" style={{ backgroundColor: moment.color }}>
+                  <p className="text-sm font-medium uppercase tracking-wider text-[#9b7b6f]">{moment.date}</p>
+                  <h3 className="mt-2 text-2xl font-semibold text-[#3d2f2b]">{moment.title}</h3>
+                  <p className="mt-4 text-[#6f5a52] leading-relaxed">{moment.description}</p>
+                </div>
+              </div>
+              <div className="flex-1" />
+            </div>
+          ))}
+        </div>
+
+      </section>
+
+      <section className="countdown-section relative px-6 py-24">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#faf8f5] via-[#f7f1ed] to-[#fff8f5]" />
+        <div className="relative mx-auto max-w-4xl text-center">
+          <h2 className="text-2xl font-light italic text-[#3d2f2b]">{t.countdownLabel}</h2>
+          <div className="mt-12 flex flex-wrap justify-center gap-4">
+            {[{ label: t.days, value: countdown.days }, { label: t.hours, value: countdown.hours }, { label: t.minutes, value: countdown.minutes }, { label: t.seconds, value: countdown.seconds }].map((item) => (
+              <div key={item.label} className="countdown-card rounded-2xl bg-white p-8 shadow-lg min-w-[120px]">
+                <p className="text-4xl font-light text-[#3d2f2b]">{item.value}</p>
+                <p className="mt-2 text-xs uppercase tracking-widest text-[#9b7b6f]">{item.label}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-sm text-[#9b7b6f]">{t.targetDate} {WEDDING_DATE.toLocaleDateString()}</p>
+        </div>
+      </section>
+
+      <section className="relative px-6 py-24">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="mb-12 text-center text-2xl font-light italic text-[#3d2f2b]">{t.loveLetterTitle}</h2>
+          <div className="rounded-3xl bg-white p-8 shadow-lg sm:p-12">
+            {(LOVE_LETTER[lang] as string).split("\n\n").map((paragraph: string, i: number) => (
+              <p key={i} className="letter-line mb-6 text-lg leading-relaxed text-[#6f5a52]">{paragraph}</p>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      <section className="gallery-section relative px-6 py-24">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#faf8f5] to-transparent" />
+        <div className="relative mx-auto max-w-6xl">
+          <h2 className="mb-12 text-center text-2xl font-light italic text-[#3d2f2b]">{t.gallery}</h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {(PHOTOS[lang] as typeof PHOTOS.en).map((photo) => (
+              <div key={photo.id} className="gallery-item overflow-hidden rounded-2xl bg-white shadow-lg">
+                <div className="aspect-[4/5] bg-[#f7f1ed]">
+                  <div className="flex h-full items-center justify-center text-[#9b7b6f]"><span className="text-sm">{t.yourPhoto}</span></div>
+
+                </div>
+                <p className="p-4 text-center text-sm font-medium text-[#3d2f2b]">{photo.title}</p>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      </section>
+
+      <footer className="relative px-6 py-16 text-center">
+        <p className="text-lg italic text-[#9b7b6f]">{t.footer}</p>
+        <p className="mt-2 text-sm uppercase tracking-widest text-[#b08e80]">Elhoussine ❤️ Zineb</p>
+      </footer>
     </div>
   );
 }

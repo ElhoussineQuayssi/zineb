@@ -1,5 +1,22 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Supabase Database
+
+SQL migrations live in `supabase/migrations/`.
+
+Apply them using one of:
+
+- **Supabase SQL editor**: paste and run migrations in order (by timestamp in filename).
+- **Supabase CLI** (recommended for dev): from the project root run `supabase db push`.
+
+Storage buckets expected by the app/schema:
+
+- `couple-photos`
+- `couple-voice-notes`
+- `couple-covers` (optional)
+
+Bucket object names must start with the `space_id` as the first path segment: `{space_id}/...`.
+
 ## Getting Started
 
 First, run the development server:
